@@ -4,6 +4,7 @@
 """
 import io
 from datetime import datetime, timezone
+from urllib.parse import quote
 
 import openpyxl
 from fastapi import APIRouter, Depends
@@ -111,8 +112,9 @@ async def export_excel(db: AsyncSession = Depends(get_db)):
     buf.seek(0)
 
     filename = f"kfas_지원서_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+    encoded_filename = quote(filename)
     return StreamingResponse(
         buf,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename*=UTF-8\'\'{filename}'},
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"},
     )
